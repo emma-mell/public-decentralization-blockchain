@@ -143,10 +143,15 @@ func (p *Pool) Update(block []Tx) {
 	p.app.Commit(block)
 
 	for i := 0; i < len(block); i++ {
-		p.Remove(block[i].Key())
+		p.remove(block[i].Key())
 	}
 
-	for i := 0; i < len(p.fifo); i++ {
-
+	for i := p.fifo.Front(); i != nil; {
+		next := i.Next()
+		b := p.app.IsValid(i.Value.(Tx))
+		if !b {
+			p.remove(i.Value.(Tx).Key())
+		}
+		i = next
 	}
 }

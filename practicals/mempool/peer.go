@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"io"
 	"log"
 	"net"
 	"sync"
@@ -71,7 +72,7 @@ func (n *Node) Listen() error {
 				log.Printf("%s: accept: %v", n.addr, err)
 				continue
 			}
-			_ = conn // TODO: go n.handle(conn) (section 8)
+			go n.handle(conn)
 		}
 	}()
 	return nil
@@ -86,7 +87,13 @@ func (n *Node) Listen() error {
 //	on error, log it and return; otherwise relay the bytes with n.Relay.
 func (n *Node) handle(conn net.Conn) {
 	defer conn.Close()
-	// TODO: read the whole connection with io.ReadAll, then n.Relay the bytes (section 8)
+
+	tx, err := io.ReadAll(conn)
+	if err != nil {
+		log.Printf("%s: handle: %v", n.addr, err)
+		return
+	}
+	n.Relay(tx)
 }
 
 // Broadcast sends a transaction to every peer, each on its own TCP
@@ -98,7 +105,15 @@ func (n *Node) handle(conn net.Conn) {
 //	connection.
 func (n *Node) Broadcast(tx Tx) {
 	for _, addr := range n.peerAddrs() {
-		_ = addr // TODO: dial addr, write tx, close; keep going on errors (section 8)
+		conn, err := net.Dial("tcp", addr)
+
+		if err != nil {
+			log.Printf("%s: broadcast: %v", n.addr, err)
+			continue
+		}
+
+		conn.Write(tx)
+		conn.Close()
 	}
 }
 
