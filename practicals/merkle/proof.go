@@ -39,7 +39,19 @@ type Proof struct {
 // combine it with what you hold, in the right order, and move up: the
 // position of the parent is pos>>1.
 func RootFromProof(p *Proof) []byte {
-	return nil // TODO: fold the proof back into a root (section 7)
+	hash := HashLeaf(p.Leaf)
+	pos := p.Pos
+
+	for i := 0; i < len(p.Hashes); i++ {
+		if pos%2 == 0 {
+			hash = HashInternal(hash, p.Hashes[i])
+		} else {
+			hash = HashInternal(p.Hashes[i], hash)
+		}
+		pos = pos >> 1
+	}
+
+	return hash
 }
 
 // Verify checks a proof against a published root. This is the operation a

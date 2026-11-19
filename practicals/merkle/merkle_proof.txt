@@ -1,13 +1,13 @@
-leaf position: 95
-leaf value: "data item 95"
+leaf position: 683
+leaf value: "data item 683"
 Hash values in proof:
-  7yCz04kEoWwZMJhACc6jS8rZPZMMJlSjNyogJZCSlC8=
-  BjC9sdy8b1Ue2mHPqk39+o5+rNuyhxZ550THdncLb3o=
-  viRRlweFBlPMpw45/+meROWW1hGaX01Az5tkjEJJPec=
-  SIXfNWuJf9ZrLcGtYqpv4oC3H/xlYXrT5iD0J9B4K/0=
-  jqvYj0eFtepX95+REUniEFh9sTBUWYu/bIts2If+V+A=
-  WTkOfNBrQ9r+wv3ghNC+tcuQuTdPiCPC7ybLKYyzklw=
-  2uT5i7AnIFpKWNLGuJ5iUuOfRJYQE0EC2FMDo8Oqkoc=
-  FP24vS8Xd/nfd+lEEPM8KnAMcnuS7lcLrlX/sOvmjR8=
-  k2gokRSfhSJsyBjnj8/GvxDvilSmCUdm0wlhO9wSlZE=
-  suvPN/Iy9ix69Jq60Tyn7eWVF5kDF/5pZMaGdjHHogQ=
+  V78dTQM8JGtKDMcQxk90+a+ZdPIlVgy4XQWEoeGfbpU=
+  /EgNLS+SGFKTgxcFc58cGJRNYXK5hIytZZyiUspWtYU=
+  sYG+IFbFlbNoVpr96OzZ/67aFXA44K8ACFbwyKnu/IM=
+  0vmp+x3bHMKl/ueOEvGpoKyqaoHIRDGK9wzm708yRd0=
+  KS5YbQ28+5Hg3e0JT6zoCWCoGUQKQzW9YhdhC61lYeQ=
+  dO6PBAA0slDeMo9aRZNBzU/sEPlBdnt8++yMkVkCtmc=
+  z+U4JopwFQNyvxSG1et57NmjYa4+3IuaekeHzLf9BKk=
+  UywmG+lDotV4vQWdVWg7niAo0M+g+mARmS5DroiPN64=
+  ZeRQOymGQ+LM35f/bP24BpH9LVZE7ROwGHVxS95D/oQ=
+  twyFI3AqQo8V1ieqq8JEOHlihMEd4RDHelIGVlW2CTg=
