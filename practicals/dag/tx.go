@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"fmt"
 )
@@ -57,7 +59,18 @@ type Tx struct {
 // the hash. Big-endian means that the most significant byte comes first.
 // The README explains it, and has a help on concatenating byte slices.
 func (t *Tx) ComputeHash() TxID {
-	return "" // TODO: hash the serialized contents (section 4)
+	var data []byte
+	data = append(data, t.Owner...)
+
+	data = binary.BigEndian.AppendUint64(data, t.Seq)
+
+	data = append(data, t.To...)
+
+	data = binary.BigEndian.AppendUint64(data, t.Amount)
+
+	hash := sha256.Sum256(data)
+	hash_converted := hash[:]
+	return TxID(hash_converted)
 }
 
 // ConflictKey identifies the asset that this transaction consumes. Two
@@ -67,7 +80,7 @@ func (t *Tx) ComputeHash() TxID {
 // [Task] Return a string that identifies the (Owner, Seq) pair, for
 // instance "alice/3". Use fmt.Sprintf.
 func (t *Tx) ConflictKey() string {
-	return "" // TODO: identify the asset consumed by this transaction (section 4)
+	return fmt.Sprintf("%s/%d", t.Owner, t.Seq)
 }
 
 // NewTx builds a transaction and computes its identifier.

@@ -75,10 +75,29 @@ func (b *Block) ComputeID() BlockID {
 	var data []byte
 	data = binary.BigEndian.AppendUint64(data, uint64(b.Author))
 	data = binary.BigEndian.AppendUint64(data, b.Round)
-	// TODO: append the parents, the transactions and the votes (section 5)
+
+	for i := 0; i < len(b.Parents); i++ {
+		data = append(data, b.Parents[i]...)
+	}
+
+	for i := 0; i < len(b.Txs); i++ {
+		data = append(data, b.Txs[i].ID...)
+	}
+
+	if b.Votes != nil {
+		for i := 0; i < len(b.Txs); i++ {
+			data = append(data, b.Votes[i].Tx...)
+			var accept byte = 0
+			if b.Votes[i].Accept {
+				accept = 1
+			}
+			data = append(data, accept)
+		}
+	}
+
 	sum := sha256.Sum256(data)
-	_ = sum
-	return ""
+
+	return BlockID(sum[:])
 }
 
 // NewBlock assembles a block and computes its identifier.

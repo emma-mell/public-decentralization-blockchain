@@ -148,17 +148,33 @@ func (d *DAG) Add(b *Block) error {
 		return ErrMissingParents
 	}
 	if b.Round == 0 {
-		// TODO: a genesis block has no parent (section 5)
+		return ErrBadGenesis
 	} else {
 		authors := make(map[int]bool) // the distinct authors of the parents
+		counter := 0
+		authored := false
 		for _, id := range b.Parents {
 			p := d.Get(id)
+			if p.Author == b.Author {
+				authored = true
+			}
 			if p.Round != b.Round-1 {
 				return ErrBadParentRound
 			}
-			authors[p.Author] = true
+			if !authors[p.Author] {
+				authors[p.Author] = true
+				counter++
+			}
 		}
-		// TODO: a quorum of distinct authors, one of which is b.Author (section 5)
+
+		if !authored {
+			return ErrNoOwnParent
+		}
+
+		if counter <= len(d.index)/2 {
+			return ErrWeakSupport
+		}
+
 	}
 	d.store(b)
 	return nil
@@ -215,7 +231,27 @@ func (d *DAG) Suspended() int { return len(d.suspended) }
 // validators observing the same blocks process them in the same order.
 // The README has a step-by-step help.
 func (d *DAG) CausalHistory(b *Block) []*Block {
-	return nil // TODO: collect every ancestor of b, once (section 5)
+	out := []*Block{}
+	seen := make(map[BlockID]bool)
+	stack := append([]BlockID{}, b.Parents...)
+	for len(stack) > 0 {
+		id := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		if seen[id] {
+			continue
+		} else {
+			seen[id] = true
+		}
+
+		p := d.Get(id)
+		if p != nil {
+			out = append(out, p)
+			stack = append(stack, p.Parents...)
+		}
+	}
+
+	sortBlocks(out)
+	return out
 }
 
 // HistoryOf returns the given blocks together with all their ancestors,
