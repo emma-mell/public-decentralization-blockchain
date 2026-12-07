@@ -170,8 +170,18 @@ func (v *Validator) TryAdvance() *Block {
 	if !ok {
 		return nil
 	}
-	_ = parents // TODO: propose, vote, assemble (section 6)
-	return nil
+
+	votes := v.voteOn(v.pending)
+	causal_parents := v.unvoted(parents)
+	votes = append(votes, v.voteOn(causal_parents)...)
+
+	block := NewBlock(v.ID, v.round, parents, v.pending, votes)
+	v.round++
+	v.Receive(block)
+
+	v.pending = []*Tx{}
+
+	return block
 }
 
 // voteOn returns this validator's opinion on the given transactions, and
@@ -187,7 +197,26 @@ func (v *Validator) TryAdvance() *Block {
 //     a double spend: vote reject;
 //   - otherwise lock the asset with this transaction and vote accept.
 func (v *Validator) voteOn(txs []*Tx) []Vote {
-	return nil // TODO: vote once per transaction, accept once per asset (section 6)
+	var votes []Vote
+	for _, tx := range txs {
+		if !v.voted[tx.ID] {
+			v.voted[tx.ID] = true
+
+			asset := tx.ConflictKey()
+
+			id, ok := v.locked[asset]
+			if ok && id != tx.ID {
+				vote := Vote{Tx: tx.ID, Accept: false}
+				votes = append(votes, vote)
+			} else {
+				v.locked[asset] = tx.ID
+				vote := Vote{Tx: tx.ID, Accept: true}
+				votes = append(votes, vote)
+			}
+		}
+	}
+
+	return votes
 }
 
 // Receive inserts a block in the local DAG and counts the votes it carries.
