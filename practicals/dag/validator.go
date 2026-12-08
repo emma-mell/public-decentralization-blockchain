@@ -257,7 +257,29 @@ func (v *Validator) Receive(b *Block) error {
 // Reject votes need no bookkeeping here: a transaction that does not gather
 // a quorum of accepts is simply never certified.
 func (v *Validator) tally(b *Block) {
-	// TODO: count accept votes per transaction, certify at a quorum (section 7)
+	if v.accepts == nil {
+		v.accepts = map[TxID]map[int]bool{}
+	}
+
+	for _, vote := range b.Votes {
+		if vote.Accept {
+			if v.accepts[vote.Tx] == nil {
+				v.accepts[vote.Tx] = map[int]bool{}
+			}
+			v.accepts[vote.Tx][b.Author] = true
+		}
+
+		isCertified, ok := v.certified[vote.Tx]
+		if len(v.accepts[vote.Tx]) >= v.committee.Quorum() && (!ok || !isCertified) {
+			v.certified[vote.Tx] = true
+			v.CertifiedAt[vote.Tx] = v.round
+
+			tx, ok := v.txs[vote.Tx]
+			if ok {
+				v.execute(tx)
+			}
+		}
+	}
 }
 
 // execute applies a certified transfer to the local ledger.
