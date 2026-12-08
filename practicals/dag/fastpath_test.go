@@ -7,7 +7,7 @@ import "testing"
 // spend is never certified twice.
 
 func testBalances() map[string]uint64 {
-	return map[string]uint64{"alice": 100, "bob": 100, "carol": 100}
+	return map[string]uint64{"alice": 100, "bob": 100, "carol": 100, "sam": 100}
 }
 
 func newTestNetwork(size int, seed int64) *Network {
@@ -129,7 +129,31 @@ func TestCrashedValidatorDoesNotBlockTheFastPath(t *testing.T) {
 // Try several seeds: sometimes one of the two transactions wins, sometimes
 // neither does. Never both.
 func TestDoubleSpendIsNeverCertifiedTwice(t *testing.T) {
-	t.Skip("TODO: write this test (section 8)")
+	net := newTestNetwork(4, 3)
+	tx1 := NewTx("alice", 0, "bob", 10)
+	tx2 := NewTx("alice", 0, "carol", 20)
+	net.Submit(0, tx1)
+	net.Submit(1, tx2)
+	net.Run(30)
+
+	certification := make(map[int]map[TxID]bool)
+	for _, v := range net.Live() {
+		certification[v.ID] = make(map[TxID]bool)
+		if v.IsCertified(tx1.ID) && v.IsCertified(tx2.ID) {
+			t.Fatalf("V%d did certify both transaction", v.ID)
+		}
+
+		certification[v.ID][tx1.ID] = v.IsCertified(tx1.ID)
+		certification[v.ID][tx2.ID] = v.IsCertified(tx2.ID)
+	}
+
+	for i := 1; i < 4; i++ {
+		if (certification[0][tx1.ID] == certification[i][tx1.ID]) &&
+			(certification[0][tx2.ID] == certification[i][tx2.ID]) {
+		} else {
+			t.Fatalf("Validators don't agree")
+		}
+	}
 }
 
 // TestBalancesConverge checks that validators that never agreed on an order
@@ -145,5 +169,51 @@ func TestDoubleSpendIsNeverCertifiedTwice(t *testing.T) {
 //     report the same balances, and that the total amount of money is
 //     unchanged.
 func TestBalancesConverge(t *testing.T) {
-	t.Skip("TODO: write this test (section 8)")
+	net := newTestNetwork(4, 3)
+
+	tx1 := NewTx("alice", 0, "bob", 10)
+	tx2 := NewTx("bob", 0, "carol", 20)
+	tx3 := NewTx("carol", 0, "alice", 15)
+	tx4 := NewTx("sam", 0, "carol", 20)
+	net.Submit(0, tx1)
+	net.Submit(1, tx2)
+	net.Submit(2, tx3)
+	net.Submit(3, tx4)
+
+	validator := net.Live()[0]
+	sum := int(validator.Balances["alice"]) +
+		int(validator.Balances["bob"]) +
+		int(validator.Balances["carol"]) +
+		int(validator.Balances["sam"])
+
+	net.Run(30)
+
+	bAlice := -1
+	bBob := -1
+	bCarol := -1
+	bSam := -1
+	for i, v := range net.Live() {
+		if !v.IsCertified(tx1.ID) || !v.IsCertified(tx2.ID) ||
+			!v.IsCertified(tx3.ID) || !v.IsCertified(tx4.ID) {
+			t.Fatalf("V%d did not certify a transaction", v.ID)
+		}
+
+		if i == 0 {
+			bAlice = int(v.Balances["alice"])
+			bBob = int(v.Balances["bob"])
+			bCarol = int(v.Balances["carol"])
+			bSam = int(v.Balances["sam"])
+		} else {
+			if bAlice != int(v.Balances["alice"]) ||
+				bBob != int(v.Balances["bob"]) ||
+				bCarol != int(v.Balances["carol"]) ||
+				bSam != int(v.Balances["sam"]) {
+				t.Fatalf("Validators don't own the same balances map")
+			}
+		}
+	}
+
+	if bAlice+bBob+bCarol+bSam != sum {
+		t.Fatalf("The total balance has changed")
+	}
 }
