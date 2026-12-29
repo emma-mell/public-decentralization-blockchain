@@ -431,15 +431,15 @@ go run . verify 683
 
 Hand the practical in when:
 
-- [ ] all the `[Task]` gaps in `hash.go`, `tree.go` and `proof.go` are
+- [x] all the `[Task]` gaps in `hash.go`, `tree.go` and `proof.go` are
       filled;
-- [ ] `go test -v` passes (the two tests of section 8 are skipped unless
+- [x] `go test -v` passes (the two tests of section 8 are skipped unless
       you wrote them);
-- [ ] `go run . root` prints the published root;
-- [ ] `go run . prove 95` produces a file identical to
+- [x] `go run . root` prints the published root;
+- [x] `go run . prove 95` produces a file identical to
       `proof-for-leaf-95.txt`;
-- [ ] `go run . verify 95` accepts it;
-- [ ] your report answers the `[Q]` questions (a few sentences each), and
+- [x] `go run . verify 95` accepts it;
+- [x] your report answers the `[Q]` questions (a few sentences each), and
       is handed in with your code.
 
 Congratulations: you have implemented the data structure that lets a
